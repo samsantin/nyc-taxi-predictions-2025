@@ -17,7 +17,7 @@ EXPERIMENT_NAME = "/Users/<tu_correo>/nyc-taxi-experiment"
 
 run_ = mlflow.search_runs(order_by=['metrics.rmse ASC'],
                           output_format="list",
-                          experiment_names=EXPERIMENT_NAME
+                          experiment_names=[EXPERIMENT_NAME]
                           )[0]
 
 run_id = run_.info.run_id
