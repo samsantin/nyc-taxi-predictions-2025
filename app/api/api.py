@@ -13,7 +13,7 @@ load_dotenv(override=True)  # Carga las variables del archivo .env
 mlflow.set_tracking_uri("databricks")
 client = MlflowClient()
 
-EXPERIMENT_NAME = "/Users/<tu_correo>/nyc-taxi-experiment"
+EXPERIMENT_NAME = "/Users/samantha.sancheztin@gmail.com/nyc-taxi-experiment"
 
 run_ = mlflow.search_runs(order_by=['metrics.rmse ASC'],
                           output_format="list",
