@@ -5,13 +5,15 @@ from pydantic import BaseModel
 from mlflow import MlflowClient
 from dotenv import load_dotenv
 import os
+import pandas as pd
+import xgboost
 
 load_dotenv(override=True)  # Carga las variables del archivo .env
 
 mlflow.set_tracking_uri("databricks")
 client = MlflowClient()
 
-EXPERIMENT_NAME = "/Users/samantha.sancheztin@gmail.com/nyc-taxi-experiment-prefect"
+EXPERIMENT_NAME = "/Users/samantha.sancheztin@gmail.com/nyc-taxi-experiment"
 
 run_ = mlflow.search_runs(order_by=['metrics.rmse ASC'],
                           output_format="list",
@@ -31,7 +33,7 @@ client.download_artifacts(
 with open("preprocessor/preprocessor.b", "rb") as f_in:
     dv = pickle.load(f_in)
 
-model_name = "workspace.default.nyc-taxi-model"
+model_name = "nyc-taxi-model"
 alias = "champion"
 
 model_uri = f"models:/{model_name}@{alias}"
@@ -46,8 +48,18 @@ def preprocess(input_data):
         'PU_DO': input_data.PULocationID + "_" + input_data.DOLocationID,
         'trip_distance': input_data.trip_distance,
     }
+    X = dv.transform([input_dict])
 
-    return dv.transform(input_dict)
+    # Names depend on sklearn version
+    try:
+        cols = dv.get_feature_names_out()
+    except AttributeError:
+        cols = dv.get_feature_names()
+
+    # 
+    X_df = pd.DataFrame(X.toarray(), columns=cols)
+
+    return X_df
 
 def predict(input_data):
 
@@ -63,7 +75,7 @@ class InputData(BaseModel):
     trip_distance: float
 
 
-@app.post("/predict")
+@app.post("api/v1/predict")
 def predict_endpoint(input_data: InputData):
     result = predict(input_data)[0]
     return {"prediction": float(result)}
